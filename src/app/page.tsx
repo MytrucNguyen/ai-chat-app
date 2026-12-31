@@ -42,7 +42,11 @@ export default function Home() {
   const [input, setInput] = useState("");
   const [isLoading, setIsLoading] = useState(false);
   const [darkMode, setDarkMode] = useState(false);
+  // Read out by screen readers: "Wuko is replying" on send, then the whole reply once it has
+  // finished streaming. Announcing every streamed chunk would talk over itself.
+  const [announcement, setAnnouncement] = useState("");
   const messagesEndRef = useRef<HTMLDivElement>(null);
+  const inputRef = useRef<HTMLTextAreaElement>(null);
 
   useEffect(() => {
     const saved = localStorage.getItem("chat-messages");
@@ -78,6 +82,9 @@ export default function Home() {
     setMessages(newMessages);
     setInput("");
     setIsLoading(true);
+    setAnnouncement("Wuko is replying.");
+    // Sending empties the box, which disables the Send button: keep focus in the message box.
+    inputRef.current?.focus();
 
     try {
       const response = await fetch("/api/chat", {
@@ -115,8 +122,12 @@ export default function Home() {
           }
         }
       }
+      // A reply with nothing in it is a failure: say so instead of leaving an empty bubble.
+      if (!assistantContent) throw new Error("Empty reply");
+      setAnnouncement(`Wuko said: ${assistantContent}`);
     } catch (error) {
       console.error("Error:", error);
+      setAnnouncement("Something went wrong. Please try again.");
       setMessages([
         ...newMessages,
         {
@@ -131,6 +142,8 @@ export default function Home() {
 
   const handleClear = () => {
     setMessages([]);
+    setAnnouncement("Chat cleared.");
+    inputRef.current?.focus();
   };
 
   return (
@@ -140,7 +153,7 @@ export default function Home() {
           <div className="flex items-center gap-2.5">
             <WukoAvatar size={32} />
             <h1 className="text-2xl font-bold tracking-tight">
-              Wuko<span className="text-teal-500"> AI</span> Chat
+              Wuko<span className="text-teal-700 dark:text-teal-400"> AI</span> Chat
             </h1>
           </div>
           <div className="flex items-center gap-2">
@@ -149,7 +162,7 @@ export default function Home() {
                 onClick={handleClear}
                 className="flex items-center gap-1.5 rounded-full border border-gray-300 dark:border-gray-600 px-3 py-1 text-sm text-gray-600 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-800 transition"
               >
-                <Trash2 size={14} />
+                <Trash2 size={14} aria-hidden="true" />
                 Clear Chat
               </button>
             )}
@@ -158,7 +171,11 @@ export default function Home() {
               aria-label={darkMode ? "Switch to light mode" : "Switch to dark mode"}
               className="flex items-center justify-center rounded-full border border-gray-300 dark:border-gray-600 p-2 text-gray-600 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-800 transition"
             >
-              {darkMode ? <Sun size={16} /> : <Moon size={16} />}
+              {darkMode ? (
+                <Sun size={16} aria-hidden="true" />
+              ) : (
+                <Moon size={16} aria-hidden="true" />
+              )}
             </button>
           </div>
         </div>
@@ -196,7 +213,10 @@ export default function Home() {
                     <ReactMarkdown>{message.content}</ReactMarkdown>
                   </div>
                 ) : (
-                  message.content
+                  <>
+                    <span className="sr-only">You: </span>
+                    {message.content}
+                  </>
                 )}
               </div>
             </div>
@@ -225,8 +245,20 @@ export default function Home() {
           <div ref={messagesEndRef} />
         </div>
 
-        <div className="flex items-end gap-2 rounded-3xl border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-800 px-4 py-2 shadow-sm">
+        {/* Always in the page, so its text is announced when it changes. */}
+        <p role="status" className="sr-only">
+          {announcement}
+        </p>
+
+        {/* The border is the only edge of the message box, so it is dark enough to see (3 to 1),
+            and the whole box shows a ring when the field inside has focus. */}
+        <div className="flex items-end gap-2 rounded-3xl border border-gray-500 dark:border-gray-400 bg-white dark:bg-gray-800 px-4 py-2 shadow-sm focus-within:ring-2 focus-within:ring-teal-700 dark:focus-within:ring-teal-400">
+          <label htmlFor="chat-message" className="sr-only">
+            Message
+          </label>
           <textarea
+            id="chat-message"
+            ref={inputRef}
             value={input}
             onChange={(e) => setInput(e.target.value)}
             onKeyDown={(e) => {
@@ -237,8 +269,7 @@ export default function Home() {
             }}
             placeholder="Type a message..."
             rows={1}
-            disabled={isLoading}
-            className="flex-1 bg-transparent outline-none resize-none max-h-32 py-1 text-gray-900 dark:text-gray-100 placeholder:text-gray-400 dark:placeholder:text-gray-500"
+            className="flex-1 bg-transparent outline-none resize-none max-h-32 py-1 text-gray-900 dark:text-gray-100 placeholder:text-gray-500 dark:placeholder:text-gray-400"
           />
           <button
             onClick={handleSend}
