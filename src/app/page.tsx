@@ -209,7 +209,7 @@ export default function Home() {
                 }`}
               >
                 {message.role === "assistant" ? (
-                  <div className="space-y-2 [&_ul]:list-disc [&_ul]:ml-4 [&_ol]:list-decimal [&_ol]:ml-4 [&_strong]:font-semibold">
+                  <div className="space-y-2 [&_ul]:list-disc [&_ul]:ml-4 [&_ol]:list-decimal [&_ol]:ml-4 [&_strong]:font-semibold [&_a]:underline [&_a]:underline-offset-2 [&_a]:decoration-2">
                     <ReactMarkdown>{message.content}</ReactMarkdown>
                   </div>
                 ) : (
