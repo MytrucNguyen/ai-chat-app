@@ -17,8 +17,9 @@ body {
   50% { transform: translateY(-3px) rotate(2deg); }
 }
 
+/* Three bobs, then still: movement that runs for more than five seconds needs a way to stop it. */
 .wuko-bob {
-  animation: wuko-bob 1.6s ease-in-out infinite;
+  animation: wuko-bob 1.6s ease-in-out 3;
   transform-origin: center bottom;
 }
 
@@ -29,4 +30,15 @@ body {
 
 .wuko-dot {
   animation: wuko-dot 1.2s ease-in-out infinite;
+}
+
+/* No movement at all for people who ask their device for less motion. */
+@media (prefers-reduced-motion: reduce) {
+  .wuko-bob,
+  .wuko-dot {
+    animation: none;
+  }
+  .wuko-dot {
+    opacity: 0.7;
+  }
 }
