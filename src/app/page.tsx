@@ -11,6 +11,9 @@ type Message = {
   content: string;
 };
 
+// An error whose message is safe and meant to be shown to the visitor.
+class ChatError extends Error {}
+
 function WukoAvatar({
   size = 32,
   className = "",
@@ -94,6 +97,15 @@ export default function Home() {
         body: JSON.stringify({ messages: newMessages }),
       });
 
+      // The server answers with a short message when it refuses or fails: show that message.
+      if (!response.ok) {
+        const data = await response.json().catch(() => null);
+        throw new ChatError(
+          typeof data?.error === "string"
+            ? data.error
+            : "Something went wrong. Please try again.",
+        );
+      }
       if (!response.body) throw new Error("No response body");
 
       const reader = response.body.getReader();
@@ -128,14 +140,12 @@ export default function Home() {
       setAnnouncement(`Wuko said: ${assistantContent}`);
     } catch (error) {
       console.error("Error:", error);
-      setAnnouncement("Something went wrong. Please try again.");
-      setMessages([
-        ...newMessages,
-        {
-          role: "assistant",
-          content: "Something went wrong. Please try again.",
-        },
-      ]);
+      const text =
+        error instanceof ChatError
+          ? error.message
+          : "Something went wrong. Please try again.";
+      setAnnouncement(text);
+      setMessages([...newMessages, { role: "assistant", content: text }]);
     } finally {
       setIsLoading(false);
     }
@@ -269,6 +279,7 @@ export default function Home() {
               }
             }}
             placeholder="Type a message..."
+            maxLength={4000}
             rows={1}
             className="flex-1 bg-transparent outline-none resize-none max-h-32 py-1 text-gray-900 dark:text-gray-100 placeholder:text-gray-500 dark:placeholder:text-gray-400"
           />
