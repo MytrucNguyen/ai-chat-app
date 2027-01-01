@@ -61,6 +61,12 @@ export default function PrivacyPage() {
             server does not save your messages.
           </p>
           <p>
+            To stop the chat being abused, the server counts how many messages
+            come from each IP address, for up to an hour. That count is held in
+            memory only. It is not written anywhere and is not linked to what
+            you typed.
+          </p>
+          <p>
             This demo uses the free tier of the Gemini API. On that tier,
             Google may use what you send and the replies to provide, improve
             and develop its products, and people at Google may read them as
