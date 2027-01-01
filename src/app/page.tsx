@@ -2,6 +2,7 @@
 
 import { useState, useRef, useEffect } from "react";
 import Image from "next/image";
+import Link from "next/link";
 import ReactMarkdown from "react-markdown";
 import { Sun, Moon, Trash2 } from "lucide-react";
 
@@ -279,6 +280,18 @@ export default function Home() {
             Send
           </button>
         </div>
+
+        {/* Said where the message is typed, not only on the privacy page: messages leave this site. */}
+        <p className="mt-2 text-center text-xs text-gray-600 dark:text-gray-400">
+          Messages go to Google&apos;s Gemini to write replies, and Google may
+          review them. Don&apos;t share personal details. For adults only.{" "}
+          <Link
+            href="/privacy"
+            className="underline underline-offset-2 hover:decoration-2"
+          >
+            Privacy and terms
+          </Link>
+        </p>
       </div>
     </main>
   );
